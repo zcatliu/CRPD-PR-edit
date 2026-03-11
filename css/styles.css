@@ -1,0 +1,92 @@
+body {
+  font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  background-color: #0f172a;
+  /* Tailwind slate-900 暗黑背景 */
+  margin: 0;
+  overflow: hidden;
+  /* 防止滾動軸，由 D3 zoom 處理 */
+}
+
+/* D3 節點與連線樣式 */
+.node {
+  cursor: pointer;
+}
+
+.node circle {
+  fill: #1e293b;
+  /* 節點背景改為 slate-800 */
+  stroke: #3b82f6;
+  /* Tailwind blue-500 */
+  stroke-width: 3px;
+  transition: all 0.3s Meta ease;
+}
+
+.node:hover circle {
+  fill: #1e3a8a;
+  /* 懸停時背景 blue-900 */
+  stroke: #60a5fa;
+  /* 懸停時邊框 blue-400 */
+  r: 8;
+}
+
+.node text {
+  font-size: 14px;
+  fill: #f1f5f9;
+  /* 文字改為 slate-100 */
+  text-shadow: 0 1px 0 #0f172a, 1px 0 0 #0f172a, 0 -1px 0 #0f172a, -1px 0 0 #0f172a;
+  /* 配合暗黑背景的文字陰影 */
+}
+
+.leaf-node text {
+  fill: #34d399;
+  /* 葉子節點換個顏色 (亮綠色) 提示可點擊 */
+  font-weight: 500;
+}
+
+.leaf-node circle {
+  stroke: #10b981;
+  /* Tailwind emerald-500 */
+  fill: #064e3b;
+  /* 葉子節點背景 emerald-900 */
+}
+
+.link {
+  fill: none;
+  stroke: #334155;
+  /* 連線改為 slate-700 */
+  stroke-width: 2px;
+}
+
+/* 模態框 (Modal) 樣式 */
+#modal {
+  transition: opacity 0.3s ease;
+}
+
+.modal-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.modal-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 自訂滾動條樣式 */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #1e293b;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}

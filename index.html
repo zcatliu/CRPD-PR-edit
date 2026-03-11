@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRPD 第三次平行報告撰寫輔助</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
+
+</head>
+
+<body class="h-screen w-screen relative">
+
+  <!-- 頂部標題列 -->
+  <header
+    class="absolute top-0 left-0 w-full bg-slate-800 border-b border-slate-700 shadow-md p-4 z-10 flex justify-between items-center">
+    <h1 class="text-xl font-bold text-slate-100">CRPD 第三次平行報告撰寫輔助</h1>
+    <div class="text-sm text-slate-400 flex gap-4">
+      <span>🖱️ 滾輪：縮放 / 拖曳：移動畫布</span>
+      <span>🟢 綠色節點：點擊查看條文與結論</span>
+    </div>
+  </header>
+
+  <!-- 心智圖容器 -->
+  <div id="mindmap" class="w-full h-full mt-16"></div>
+
+  <!-- 細節彈出視窗 (Modal) -->
+  <div id="modal"
+    class="modal-hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div
+      class="bg-slate-800 border border-slate-700 rounded-xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-700 flex justify-between items-center bg-slate-800/50">
+        <h2 id="modal-title" class="text-lg font-bold text-slate-100">標題</h2>
+        <button id="close-modal"
+          class="text-slate-400 hover:text-slate-200 focus:outline-none p-1 rounded-md hover:bg-slate-700 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto custom-scrollbar bg-slate-800">
+        <!-- 關聯條文區塊 -->
+        <div id="modal-article-section" class="mb-6 hidden">
+          <h3 class="text-sm font-semibold text-blue-400 mb-3 border-b border-slate-600 pb-2 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+              </path>
+            </svg>
+            關聯公約條文 (CRPD)
+          </h3>
+          <div class="bg-slate-900/50 rounded-lg p-4 border border-slate-700">
+            <p id="modal-article-content" class="text-slate-300 leading-relaxed whitespace-pre-line text-sm"></p>
+          </div>
+        </div>
+
+        <!-- 結論性意見區塊 -->
+        <div>
+          <h3
+            class="text-sm font-semibold text-emerald-400 mb-3 border-b border-slate-600 pb-2 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+              </path>
+            </svg>
+            結論性意見點次
+          </h3>
+          <div class="bg-slate-800 rounded-lg p-2">
+            <p id="modal-content" class="text-slate-200 leading-relaxed whitespace-pre-line text-[15px]"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-800/80 border-t border-slate-700 flex justify-end">
+        <button id="close-modal-btn"
+          class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-500 transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 focus:ring-offset-slate-800">
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+
+</body>
+
+</html>
