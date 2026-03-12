@@ -120,53 +120,66 @@ const treeData = {
 
 // --- D3 樹狀圖實作 ---
 const container = document.getElementById('mindmap');
-const width = container.clientWidth;
-const height = container.clientHeight;
-const margin = { top: 20, right: 120, bottom: 20, left: 120 };
 
-// 建立 SVG
-const svg = d3.select("#mindmap").append("svg")
-  .attr("width", width)
-  .attr("height", height)
-  .style("user-select", "none");
+// 定義全域變數以便在 update 中存取
+let i = 0;
+const duration = 500;
+let root, treeLayout, g, svg, zoom;
 
-// 加入群組以便縮放
-const g = svg.append("g")
-  .attr("transform", `translate(${margin.left},${height / 2})`);
+// 封裝初始化函數
+function initMindmap() {
+  const width = container.clientWidth;
+  const height = container.clientHeight;
 
-// 設定 Zoom 行為
-const zoom = d3.zoom()
-  .scaleExtent([0.3, 3])
-  .on("zoom", (event) => {
-    g.attr("transform", event.transform);
-  });
-svg.call(zoom);
+  // 清除舊內容
+  d3.select("#mindmap").selectAll("*").remove();
 
-// 初始 Zoom 位置調整
-const initialTransform = d3.zoomIdentity.translate(margin.left + 50, height / 2).scale(0.85);
-svg.call(zoom.transform, initialTransform);
+  // 1. 建立 SVG
+  svg = d3.select("#mindmap").append("svg")
+    .attr("width", width)
+    .attr("height", height)
+    .style("user-select", "none");
 
-// 設定樹狀圖佈局
-const treeLayout = d3.tree().nodeSize([45, 300]); // [節點垂直間距, 節點水平間距]
+  // 2. 加入主繪圖群組
+  g = svg.append("g");
 
-const root = d3.hierarchy(treeData);
-root.x0 = 0;
-root.y0 = 0;
+  // 3. 設定縮放與平移
+  zoom = d3.zoom()
+    .scaleExtent([0.1, 3])
+    .on("zoom", (event) => {
+      g.attr("transform", event.transform);
+    });
+  svg.call(zoom);
 
-// 預設折疊第三層以後的節點，讓畫面乾淨
-root.children.forEach(collapseLevel2);
+  // 4. 設定佈局
+  // [節點垂直間距, 節點水平間距] - 水平間距設大一點
+  treeLayout = d3.tree().nodeSize([50, 300]);
 
-function collapseLevel2(d) {
-  if (d.children && d.data.name !== "IV. 主要關切及建議") {
-    d._children = d.children;
-    d._children.forEach(collapseChildren);
-    d.children = null;
-  } else if (d.children) {
-    // 如果是 IV，只展開 A 和 B，折疊其下的細節
-    d.children.forEach(collapseChildren);
+  // 5. 初始化資料結構
+  root = d3.hierarchy(treeData);
+  root.x0 = 0;
+  root.y0 = 0;
+
+  // 預設摺疊：僅顯示根節點
+  // 直接操作 root.children 以確保完全收合
+  if (root.children) {
+    root._children = root.children;
+    root._children.forEach(collapseChildren);
+    root.children = null;
   }
+
+  // 6. 初始繪製
+  update(root);
+
+  // 7. 將根節點置中
+  // 初始時 root.x=0, root.y=0，平移畫布中心即可
+  const initialTransform = d3.zoomIdentity
+    .translate(width / 2, height / 2)
+    .scale(1.0);
+  svg.call(zoom.transform, initialTransform);
 }
 
+// 遞迴摺疊子節點
 function collapseChildren(d) {
   if (d.children) {
     d._children = d.children;
@@ -175,18 +188,13 @@ function collapseChildren(d) {
   }
 }
 
-let i = 0; // 節點 ID
-const duration = 500; // 動畫時間
-
-update(root);
-
-// 處理節點更新
+// 節點更新函數
 function update(source) {
-  const treeData = treeLayout(root);
-  const nodes = treeData.descendants();
-  const links = treeData.descendants().slice(1);
+  const treeDataMap = treeLayout(root);
+  const nodes = treeDataMap.descendants();
+  const links = treeDataMap.descendants().slice(1);
 
-  // 確保節點不會疊在一起，設定固定的深度距離
+  // 固定節點水平深度
   nodes.forEach(d => { d.y = d.depth * 280; });
 
   // --- 節點處理 ---
@@ -198,31 +206,30 @@ function update(source) {
     .attr('transform', d => `translate(${source.y0},${source.x0})`)
     .on('click', click);
 
-  // 圓點
+  // 節點圓圈
   nodeEnter.append('circle')
     .attr('class', 'node')
     .attr('r', 1e-6);
 
-  // 文字
+  // 節點文字
   nodeEnter.append('text')
     .attr('dy', '.35em')
-    .attr('x', d => d.children || d._children ? -13 : 13)
+    .attr('x', d => d.children || d._children ? -15 : 15)
     .attr('text-anchor', d => d.children || d._children ? 'end' : 'start')
     .text(d => d.data.name)
-    // 處理標題換行
     .call(wrapText);
 
+  // 更新節點
   const nodeUpdate = nodeEnter.merge(node);
-
-  // 展開的動畫
   nodeUpdate.transition()
     .duration(duration)
     .attr('transform', d => `translate(${d.y},${d.x})`);
 
   nodeUpdate.select('circle.node')
-    .attr('r', 6)
+    .attr('r', 8) // 稍微加大圓點
     .style('fill', d => d._children ? '#1e3a8a' : (d.data.details ? '#064e3b' : '#1e293b'));
 
+  // 移除節點
   const nodeExit = node.exit().transition()
     .duration(duration)
     .attr('transform', d => `translate(${source.y},${source.x})`)
@@ -243,7 +250,6 @@ function update(source) {
     });
 
   const linkUpdate = linkEnter.merge(link);
-
   linkUpdate.transition()
     .duration(duration)
     .attr('d', d => diagonal(d, d.parent));
@@ -256,39 +262,36 @@ function update(source) {
     })
     .remove();
 
+  // 紀錄舊座標
   nodes.forEach(d => {
     d.x0 = d.x;
     d.y0 = d.y;
   });
 
-  // 繪製平滑曲線
   function diagonal(s, d) {
     return `M ${s.y} ${s.x}
-                    C ${(s.y + d.y) / 2} ${s.x},
-                      ${(s.y + d.y) / 2} ${d.x},
-                      ${d.y} ${d.x}`;
+            C ${(s.y + d.y) / 2} ${s.x},
+              ${(s.y + d.y) / 2} ${d.x},
+              ${d.y} ${d.x}`;
   }
 }
 
-// 節點點擊事件
+// 點擊事件
 function click(event, d) {
   if (d.data.details) {
-    // 如果是末端點（有 details），顯示 Modal，傳入條文內容
     openModal(d.data.name, d.data.details, d.data.articleText);
   } else if (d.children) {
-    // 折疊
     d._children = d.children;
     d.children = null;
     update(d);
   } else if (d._children) {
-    // 展開
     d.children = d._children;
     d._children = null;
     update(d);
   }
 }
 
-// 處理 SVG 文字換行 (簡易版：基於 \n)
+// 文字換行處理
 function wrapText(textGroup) {
   textGroup.each(function () {
     const text = d3.select(this);
@@ -311,25 +314,18 @@ const modalTitle = document.getElementById('modal-title');
 const modalContent = document.getElementById('modal-content');
 const modalArticleSection = document.getElementById('modal-article-section');
 const modalArticleContent = document.getElementById('modal-article-content');
-
 const closeBtn1 = document.getElementById('close-modal');
 const closeBtn2 = document.getElementById('close-modal-btn');
 
 function openModal(title, content, articleText) {
-  // 清理標題中的換行符
   modalTitle.innerText = title.replace(/\n/g, ' ');
-
-  // 處理結論性意見內容
   modalContent.innerText = content;
-
-  // 處理公約條文內容
   if (articleText) {
     modalArticleContent.innerText = articleText;
     modalArticleSection.classList.remove('hidden');
   } else {
     modalArticleSection.classList.add('hidden');
   }
-
   modal.classList.remove('modal-hidden');
   modal.classList.add('modal-visible');
 }
@@ -341,15 +337,12 @@ function closeModal() {
 
 closeBtn1.addEventListener('click', closeModal);
 closeBtn2.addEventListener('click', closeModal);
-
-// 點擊背景也能關閉
 modal.addEventListener('click', (e) => {
   if (e.target === modal) closeModal();
 });
 
-// 支援視窗大小改變時重繪
+// 啟動與視窗監聽
+initMindmap();
 window.addEventListener('resize', () => {
-  const newWidth = container.clientWidth;
-  const newHeight = container.clientHeight;
-  svg.attr("width", newWidth).attr("height", newHeight);
+  initMindmap();
 });
